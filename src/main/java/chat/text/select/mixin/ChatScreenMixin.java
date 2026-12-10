@@ -40,7 +40,7 @@ public abstract class ChatScreenMixin extends Screen {
     @Unique
     private record LineMetrics(List<Integer> codePoints, float[] cumulativeWidth) {
         int charCount() { return codePoints.size(); }
-        float widthTo(int idx) { return cumulativeWidth[Mth.clamp(idx, 0, codePoints.size())]; }
+        float widthTo(int idx) { return cumulativeWidth[Math.clamp(idx, 0, codePoints.size())]; }
     }
     @Unique
     private static LineMetrics chatSelect$buildMetrics(FormattedCharSequence content, Font font) {
@@ -170,7 +170,7 @@ public abstract class ChatScreenMixin extends Screen {
             List<GuiMessage.Line> lines = ((ChatComponentAccessor) Minecraft.getInstance().gui.hud.getChat())
                     .chattextselect$getTrimmedMessages();
             if (lines.isEmpty()) return true;
-            int idx = Mth.clamp(chatSelect$screenYToTrimmedIndex(event.y()), 0, lines.size() - 1);
+            int idx = Math.clamp(chatSelect$screenYToTrimmedIndex(event.y()), 0, lines.size() - 1);
             GuiMessage.Line line = lines.get(idx);
             LineMetrics metrics = chatSelect$buildMetrics(line.content(), getFont());
             float lineX = chatSelect$lineX(chatSelect$lineXs(), line);
@@ -195,8 +195,8 @@ public abstract class ChatScreenMixin extends Screen {
         List<GuiMessage.Line> lines = ((ChatComponentAccessor) mc.gui.hud.getChat())
                 .chattextselect$getTrimmedMessages();
         if (lines.isEmpty()) return;
-        int lo = Mth.clamp(Math.min(chatSelect$startIdx, chatSelect$endIdx), 0, lines.size() - 1);
-        int hi = Mth.clamp(Math.max(chatSelect$startIdx, chatSelect$endIdx), 0, lines.size() - 1);
+        int lo = Math.clamp(Math.min(chatSelect$startIdx, chatSelect$endIdx), 0, lines.size() - 1);
+        int hi = Math.clamp(Math.max(chatSelect$startIdx, chatSelect$endIdx), 0, lines.size() - 1);
         int topChar = chatSelect$startIdx >= chatSelect$endIdx ? chatSelect$startCharIdx : chatSelect$endCharIdx;
         int bottomChar = chatSelect$startIdx >= chatSelect$endIdx ? chatSelect$endCharIdx : chatSelect$startCharIdx;
         if (hi == lo) {
@@ -208,8 +208,8 @@ public abstract class ChatScreenMixin extends Screen {
         StringBuilder sb = new StringBuilder();
         for (int i = hi; i >= lo; i--) {
             LineMetrics metrics = chatSelect$buildMetrics(lines.get(i).content(), getFont());
-            int from = (i == hi) ? Mth.clamp(topChar, 0, metrics.charCount()) : 0;
-            int to = (i == lo) ? Mth.clamp(bottomChar, 0, metrics.charCount()) : metrics.charCount();
+            int from = (i == hi) ? Math.clamp(topChar, 0, metrics.charCount()) : 0;
+            int to = (i == lo) ? Math.clamp(bottomChar, 0, metrics.charCount()) : metrics.charCount();
             for (int c = from; c < to; c++) {
                 sb.appendCodePoint(metrics.codePoints().get(c));
             }
@@ -222,8 +222,7 @@ public abstract class ChatScreenMixin extends Screen {
         cir.cancel();
     }
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void chatSelect$onRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                     float delta, CallbackInfo ci) {
+    private void chatSelect$onRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (chatSelect$startIdx < 0 || chatSelect$endIdx < 0) return;
         Minecraft mc = Minecraft.getInstance();
         ChatComponent chat = mc.gui.hud.getChat();
